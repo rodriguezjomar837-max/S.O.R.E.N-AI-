@@ -633,7 +633,8 @@ async function send(text){
   sendButton.disabled=true;entry.disabled=true;coreCaption.textContent='NEURAL CORE · PROCESSING';consoleState.textContent='PROCESSING';
   loadMeter.style.width=Math.min(24+activeRequests*18,90)+'%';logActivity('Command transmitted to /api/chat');
   try{
-    const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+    const response=await fetch('https://cautious-funicular-gxvqjq4wp65pfv6wv-3000.app.github.dev/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+    
     let data;try{data=await response.json();}catch(parseError){throw new Error('El servidor devolvió una respuesta que no es JSON.');}
     if(!response.ok)throw new Error(data.error||('Error HTTP '+response.status));
     if(!data||typeof data.answer!=='string')throw new Error('La respuesta del servidor no contiene el campo "answer".');
