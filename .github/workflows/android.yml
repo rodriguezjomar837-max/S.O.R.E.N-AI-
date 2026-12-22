@@ -21,8 +21,7 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-
-     - name: Install dependencies
+      - name: Install dependencies
         run: npm ci
 
       - name: Sync Android
@@ -34,7 +33,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-     - name: Upload SOREN APK
+      - name: Upload SOREN APK
         uses: actions/upload-artifact@v4
         with:
           name: SOREN-Android
