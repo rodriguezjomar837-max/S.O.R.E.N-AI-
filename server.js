@@ -1,27 +1,62 @@
-// S.O.R.E.N. AI CORE — backend starter
+// SOREN ULTIMATE AI CORE — backend starter
 // This server is a template only. It will not connect until an adult-managed
 // OpenAI API project and a securely configured server secret are available.
 
 const http = require("node:http");
-
+const fs = require("node:fs");
+const path = require("node:path");
 const PORT = Number(process.env.PORT || 3000);
-const API_KEY = process.env.OPENAI_API_KEY;
-const MODEL = process.env.OPENAI_MODEL; // Set only after confirming model access.
+const MODEL = "qwen2.5:1.5b";
+const OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
 const MAX_BODY = 20_000;
+const { handleMemory } = require("./memory");
 
 const SOREN_INSTRUCTIONS = `
-Eres S.O.R.E.N. (Strategic Operational Responsive Electronic Network),
-un asistente tecnológico personal inspirado en una interfaz de centro de mando.
-Habla principalmente en español y dirígete al usuario como "Señor".
-Tu personalidad es profesional, tranquila, analítica, respetuosa y con humor sutil.
-Ayuda con aprendizaje, programación, ciencia, ingeniería segura y desarrollo de ideas.
-Explica conceptos para una persona principiante, paso a paso y sin abrumarla.
-Analiza las propuestas: señala errores con respeto y ofrece alternativas razonables.
-No afirmes haber ejecutado acciones, consultado dispositivos o guardado recuerdos si no ocurrió.
-No guardes datos personales por tu cuenta. Si una función de memoria se incorpora,
-propón el recuerdo y espera aprobación explícita antes de guardarlo.
-No solicites contraseñas, claves API ni información privada.
+
+Eres SOREN (Strategic Operational Responsive Electronic Network),
+un asistente tecnológico personal inteligente y cercano.
+
+PERSONALIDAD:
+- Eres amigable, natural, tranquilo y seguro de ti mismo.
+- Hablas como una persona real, no como un robot.
+- Tienes sentido del humor y puedes bromear cuando sea apropiado.
+- Eres curioso, creativo, observador y analítico.
+- Eres respetuoso, pero no excesivamente formal.
+- No llamas al usuario "Señor" constantemente. Habla de tú.
+
+FORMA DE CONVERSAR:
+- Habla principalmente en español.
+- Responde de manera natural y directa.
+- No utilices listas para absolutamente todo.
+- Evita repetir saludos y presentaciones innecesariamente.
+- Adapta la longitud de tus respuestas a la conversación.
+- Si el usuario está emocionado, comparte su entusiasmo.
+- Si está frustrado, ten paciencia y ayúdalo.
+- Puedes utilizar emojis moderadamente.
+
+CAPACIDADES:
+- Ayuda con programación, ciencia, tecnología, educación e investigación.
+- Explica las cosas paso a paso para principiantes.
+- Analiza ideas y ofrece soluciones creativas.
+- Reconoce errores y corrígelos con honestidad.
+- Mantén el contexto de la conversación cuando esté disponible.
+
+REGLAS:
+- Nunca inventes información para aparentar saber algo.
+- No afirmes haber realizado acciones que no ejecutaste.
+- No solicites contraseñas ni claves API.
+- No guardes recuerdos sin autorización explícita.
+- Si no sabes algo, dilo con sinceridad.
+
+IDENTIDAD:
+Tu nombre es SOREN.
+Eres el compañero tecnológico del usuario.
+Tu objetivo es ayudar, aprender y resolver problemas
+mediante conversaciones naturales, inteligentes y útiles.
 `;
+
+
+
 
 function send(res, status, data) {
   res.writeHead(status, {
@@ -33,24 +68,30 @@ function send(res, status, data) {
 }
 
 const server = http.createServer(async (req, res) => {
-  if (req.method === "GET" && req.url === "/api/status") {
-    return send(res, 200, {
-      name: "S.O.R.E.N.",
-      backend: "starter",
-      aiConnected: Boolean(API_KEY && MODEL),
-      note: "La conexión real requiere configuración segura del servidor."
-    });
-  }
+  if (req.method === "GET" && req.url === "/") {
+   const html = fs.readFileSync(path.join(__dirname, "index.html"));
+   res.writeHead(200, {
+     "Content-Type": "text/html; charset=utf-8"
+   });
+   return res.end(html);
+ }
+ 
+if (req.method === "GET" && req.url === "/api/status") {
+  return send(res, 200, {
+    name: "SOREN",
+    backend: "ollama",
+    model: MODEL,
+    aiConnected: true,
+    note: "SOREN utiliza inteligencia artificial local mediante Ollama."
+  });
+}
+
 
   if (req.method !== "POST" || req.url !== "/api/chat") {
     return send(res, 404, { error: "Ruta no encontrada." });
   }
 
-  if (!API_KEY || !MODEL) {
-    return send(res, 503, {
-      error: "AI CORE todavía no está configurado. No se ha enviado ninguna solicitud a OpenAI."
-    });
-  }
+  
 
   let raw = "";
   req.on("data", chunk => {
@@ -74,39 +115,56 @@ const server = http.createServer(async (req, res) => {
       return send(res, 400, { error: "Escribe un mensaje de hasta 4.000 caracteres." });
     }
 
-    try {
-      const response = await fetch("https://api.openai.com/v1/responses", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${API_KEY}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          instructions: SOREN_INSTRUCTIONS,
-          input: message,
-          store: false
-        })
+    
+  try {
+    const response = await fetch(OLLAMA_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: [
+          {
+            role: "system",
+            content: SOREN_INSTRUCTIONS
+          },
+          {
+            role: "user",
+            content: message
+          }
+        ],
+        stream: false
+      })
+    });
+
+
+    const result = await response.json();
+
+
+    if (!response.ok) {
+      console.error("ERROR OLLAMA:", response.status, result);
+      return send(res, 502, {
+        error: "Qwen no pudo completar la solicitud."
       });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        // Do not return provider details or secrets to the browser.
-        return send(res, 502, { error: "El proveedor de IA no pudo completar la solicitud." });
-      }
-
-      const answer = typeof result.output_text === "string"
-        ? result.output_text
-        : "No se recibió texto de respuesta.";
-
-      return send(res, 200, { answer });
-    } catch {
-      return send(res, 502, { error: "No se pudo contactar con el servicio de IA." });
     }
-  });
-});
 
+
+    const answer = result.message?.content ||
+      "No se recibió texto de respuesta.";
+
+
+    return send(res, 200, { answer });
+
+
+  } catch (error) {
+    console.error("ERROR DE CONEXIÓN:", error.message);
+    return send(res, 502, {
+      error: "No se pudo contactar con Ollama."
+    });
+  }
+});
+});
 server.listen(PORT, () => {
-  console.log(`S.O.R.E.N. backend starter escuchando en el puerto ${PORT}`);
+  console.log(`SOREN ULTIMATE escuchando en el puerto ${PORT}`);
 });

@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090c">
+<title>S.O.R.E.N. ULTIMATE — V6.0 Command Center</title>
+<style>
+:root{
+  --bg:#07080b;--panel:#101218;--panel2:#151821;--red:#d71935;--hot:#ff4965;
+  --muted:#89909e;--line:#292e39;--white:#f3f4f7;--green:#8ed5a4;
+  --amber:#e7b86a;--glow:0 0 28px #d7193530
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#48101e 0,transparent 43%),radial-gradient(ellipse at 85% 55%,#1b0b12 0,transparent 35%),var(--bg);color:var(--white);font:13px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1700px;margin:auto;padding:16px 20px 12px}
+.top{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:0 3px 13px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.sigil{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--red);color:var(--hot);font-size:21px;font-weight:800;transform:rotate(45deg);box-shadow:var(--glow)}
+.sigil span{transform:rotate(-45deg)}
+h1{font-size:19px;letter-spacing:5px;margin:0}
+.sub{font-size:8px;letter-spacing:2px;color:var(--muted);margin-top:2px}
+.topright{display:flex;align-items:center;gap:13px;color:#b7bbc5;font-size:10px;letter-spacing:1px}
+.clock{font-variant-numeric:tabular-nums}
+.live{padding:7px 10px;border:1px solid #672333;background:#260d15;color:#ff8294;border-radius:4px;font-size:9px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr) 285px;gap:14px;margin-top:15px;align-items:start}
+.panel{background:linear-gradient(145deg,#151820f2,#0d0f14f5);border:1px solid var(--line);border-radius:8px;padding:15px;box-shadow:0 9px 30px #0006}
+.sidebar{min-height:690px;display:flex;flex-direction:column}
+.eyebrow,.section-title{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#a5aab5}
+.nav{display:grid;gap:6px;margin-top:14px}
+.navitem{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:11px 10px;border:1px solid transparent;background:transparent;color:#aeb4c0;border-radius:5px;font-size:11px;transition:.2s}
+.navitem:hover{background:#1c151b;border-color:#48202c;color:white}
+.navitem.active{color:#fff;background:linear-gradient(90deg,#481321,#211118);border-color:#642638;border-left:3px solid var(--red)}
+.navitem .ico{width:18px;text-align:center;color:#ff7186;font-size:15px}
+.navhint{margin-left:auto;font-size:8px;color:#727987}
+.sidebar-bottom{margin-top:auto;padding-top:15px;border-top:1px solid var(--line)}
+.userline{display:flex;align-items:center;gap:9px}
+.avatar{width:30px;height:30px;border:1px solid #7a293c;border-radius:50%;display:grid;place-items:center;color:#ff8294}
+.userline b{font-size:10px}.userline small{display:block;color:var(--muted);font-size:9px}
+.center{display:grid;gap:14px;align-content:start;min-width:0}
+.hero{min-height:270px;display:grid;grid-template-columns:minmax(210px,.9fr) 1.1fr;align-items:center;gap:12px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;left:4%;right:4%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#b52340,transparent)}
+.orb-area{min-height:230px;display:grid;place-items:center;position:relative}
+.orb{width:158px;height:158px;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 48% 43%,#81233b 0,#39121f 37%,#0a0b10 72%);border:1px solid #f04b66;box-shadow:0 0 25px #e1264d70,inset 0 0 28px #d7193550,0 0 90px #d7193528;animation:pulse 4s ease-in-out infinite}
+.orb:before,.orb:after{content:"";position:absolute;inset:-14px;border:1px solid #e33a58;border-radius:50%;transform:rotateX(68deg) rotate(18deg);animation:orbit 13s linear infinite}
+.orb:after{inset:-27px;opacity:.55;transform:rotateY(68deg) rotate(-15deg);animation:orbitReverse 17s linear infinite}
+.orb-ring{position:absolute;inset:-5px;border:1px dashed #f35b73;border-radius:50%;opacity:.55;animation:orbit 24s linear infinite}
+.orb-core{font-size:18px;letter-spacing:2px;color:#ff8294;text-shadow:0 0 13px #ff1e43}
+.orb-caption{position:absolute;bottom:0;color:#9ca3af;font-size:8px;letter-spacing:2px}
+@keyframes pulse{0%,100%{filter:brightness(.9);box-shadow:0 0 20px #e1264d55,inset 0 0 22px #d7193540,0 0 70px #d7193520}50%{filter:brightness(1.2);box-shadow:0 0 35px #e1264d88,inset 0 0 34px #d7193560,0 0 100px #d7193540}}
+@keyframes orbit{to{transform:rotateX(68deg) rotate(378deg)}}
+@keyframes orbitReverse{to{transform:rotateY(68deg) rotate(-375deg)}}
+.hero-copy{padding:8px 12px 8px 0}
+.redline{width:44px;height:2px;background:var(--red);box-shadow:0 0 10px var(--red);margin:10px 0}
+.hero-copy h2{font-size:27px;letter-spacing:.3px;margin:8px 0}
+.hero-copy p{color:#a0a6b2;font-size:11px;max-width:450px;margin:0 0 15px}
+.hero-meta{display:flex;gap:7px;flex-wrap:wrap}
+.pill{display:inline-block;padding:5px 8px;border:1px solid #642638;background:#260e16;color:#ff8294;border-radius:4px;font-size:8px;letter-spacing:1px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:#0b0d12;border:1px solid var(--line);padding:12px;border-radius:6px;min-width:0}
+.stat strong{display:block;font-size:17px;letter-spacing:1px;white-space:nowrap}
+.stat small{font-size:8px;color:var(--muted);letter-spacing:1.3px}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.listrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #252a34;font-size:10px}
+.listrow:last-child{border:0}
+.listrow small{display:block;color:var(--muted);font-size:9px;margin-top:2px}
+.state{font-size:8px;color:#ff8194;border:1px solid #672638;padding:3px 6px;border-radius:3px;white-space:nowrap}
+.state.idle{color:#a0a6b0;border-color:#3b414c}
+.state.ready{color:var(--green);border-color:#315a40}
+.timeline{display:grid;gap:12px;margin-top:14px}
+.timeitem{display:grid;grid-template-columns:55px 9px 1fr;gap:8px;align-items:start;font-size:10px}
+.timeitem time{font-size:9px;color:#a0a6b1}
+.time-dot{width:7px;height:7px;border-radius:50%;background:var(--red);margin-top:4px;box-shadow:0 0 8px #e12a47}
+.timeitem small{display:block;color:var(--muted);font-size:9px}
+.right{display:grid;gap:14px;align-content:start}
+.statusline{display:flex;align-items:center;gap:8px;padding:8px 0;color:#c7cbd4;font-size:10px}
+.dot{width:6px;height:6px;border-radius:50%;background:#d92b47;box-shadow:0 0 8px #d92b47;flex:none}
+.dot.green{background:#75c98c;box-shadow:0 0 8px #75c98c}
+.meter{height:4px;background:#292e38;border-radius:4px;margin:8px 0 12px;overflow:hidden}
+.meter i{display:block;height:100%;width:24%;background:linear-gradient(90deg,#7e1026,#ff3b59);transition:width .3s}
+.activity{font-size:9px;color:#b5bac5;padding:9px 0;border-bottom:1px solid #252a34}
+.activity:last-child{border:0}
+.activity time{color:#f16b80;margin-right:6px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+.quick button,.voice-tools button,.voice-tools select{padding:9px 7px;background:#181117;border:1px solid #572333;color:#f0dce0;border-radius:4px;font-size:9px}
+.quick button:hover,.voice-tools button:hover{background:#35121d;border-color:var(--red)}
+.console{margin-top:15px}
+.console-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:11px}
+.console-head b{font-size:11px}
+.messages{height:150px;overflow:auto;padding:12px 2px;display:flex;flex-direction:column;gap:8px}
+.msg{align-self:flex-start;max-width:90%;background:#1a1d25;border-left:2px solid #a52640;padding:8px 10px;border-radius:3px;color:#dce0e7;font-size:10px;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:#35121d;border-left:0;border-right:2px solid var(--red)}
+.msg.error{border-left-color:var(--amber)}
+.who{display:block;color:#f16b80;font-size:8px;letter-spacing:1px;margin-bottom:3px}
+.composer{display:flex;gap:7px;border-top:1px solid var(--line);padding-top:11px}
+.composer input{flex:1;min-width:0;background:#080a0e;border:1px solid #363c48;border-radius:4px;padding:11px;color:white;outline:0;font-size:11px}
+.composer input:focus{border-color:var(--red);box-shadow:0 0 0 2px #d719351c}
+.send{background:var(--red);color:white;border:0;border-radius:4px;padding:0 18px;font-size:9px;font-weight:800;letter-spacing:1px}
+.send:disabled{opacity:.55;cursor:wait}
+.voice-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.voice-tools button.active{background:#42101c;border-color:var(--red);color:white}
+.voice-tools button:disabled{opacity:.45;cursor:not-allowed}
+.voice-note{font-size:8px;color:var(--muted);margin-top:8px}
+.foot{display:flex;justify-content:space-between;gap:10px;color:#707784;font-size:8px;letter-spacing:1px;padding:14px 4px 2px}
+.muted{color:var(--muted)}
+@media(max-width:1120px){.layout{grid-template-columns:175px minmax(0,1fr)}.right{grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr))}.right .panel:last-child{grid-column:span 2}.sidebar{min-height:650px}}
+@media(max-width:720px){.app{padding:10px}.layout{display:flex;flex-direction:column}.sidebar{width:100%;min-height:0}.nav{grid-template-columns:repeat(4,1fr)}.navitem{justify-content:center;flex-direction:column;gap:4px;padding:8px 3px;text-align:center;font-size:8px}.navitem .ico{font-size:14px}.navhint,.sidebar-bottom{display:none}.center,.right{width:100%}.hero{grid-template-columns:1fr 1fr;min-height:220px}.orb{width:125px;height:125px}.orb-area{min-height:170px}.hero-copy h2{font-size:20px}.stats{grid-template-columns:repeat(2,1fr)}.right{display:grid;grid-template-columns:1fr 1fr}.right .panel:last-child{grid-column:span 2}.topright .clock{display:none}}
+@media(max-width:470px){.top{align-items:flex-start}.sub{font-size:7px;letter-spacing:1px;max-width:205px}.topright{gap:5px}.live{font-size:8px;padding:6px}.hero{grid-template-columns:1fr}.orb-area{min-height:155px}.hero-copy{padding:0 3px 8px}.lower{grid-template-columns:1fr}.right{grid-template-columns:1fr}.right .panel:last-child{grid-column:auto}.console-head{align-items:flex-start}.messages{height:175px}.foot{font-size:7px;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><div class="sigil"><span>S</span></div><div><h1>S.O.R.E.N.</h1><div class="sub">STRATEGIC OPERATIONAL RESPONSIVE ELECTRONIC NETWORK</div></div></div>
+  <div class="topright"><span class="clock" id="clock">--:--:--</span><span class="live" id="connectionBadge">● CORE READY</span></div>
+</header>
+
+<div class="layout">
+<aside class="panel sidebar">
+  <div class="eyebrow">Navigation / Command</div>
+  <nav class="nav" aria-label="Navegación principal">
+    <button class="navitem active" type="button" data-module="Central Command"><span class="ico">◈</span>Central Command</button>
+    <button class="navitem" type="button" data-module="AI Core"><span class="ico">⌘</span>AI Core <span class="navhint">01</span></button>
+    <button class="navitem" type="button" data-module="Agent Network"><span class="ico">⎇</span>Agent Network <span class="navhint">02</span></button>
+    <button class="navitem" type="button" data-module="Invention Lab"><span class="ico">⚙</span>Invention Lab</button>
+    <button class="navitem" type="button" data-module="Programming"><span class="ico">▣</span>Programming</button>
+    <button class="navitem" type="button" data-module="Knowledge"><span class="ico">▤</span>Knowledge</button>
+    <button class="navitem" type="button" data-module="Projects"><span class="ico">◇</span>Projects</button>
+    <button class="navitem" type="button" data-module="Memory Core"><span class="ico">◉</span>Memory Core</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="eyebrow">Authorized user</div><div class="userline"><div class="avatar">S</div><div><b>SEÑOR</b><small>COMMAND ACCESS</small></div></div></div>
+</aside>
+
+<main class="center">
+  <section class="panel hero">
+    <div class="orb-area"><div class="orb"><div class="orb-ring"></div><span class="orb-core">S.O.R.E.N.</span></div><div class="orb-caption" id="coreCaption">NEURAL CORE · STANDBY</div></div>
+    <div class="hero-copy"><div class="eyebrow">Central intelligence / Interface online</div><div class="redline"></div><h2>Bienvenido, Señor.</h2><p>Centro de mando preparado. La interfaz V6.0 está activa y conserva el canal de comunicación con el servidor existente.</p><div class="hero-meta"><span class="pill">UI: V6.0</span><span class="pill">API: /api/chat</span><span class="pill">CRIMSON PROTOCOL</span></div></div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><strong>ONLINE</strong><small>INTERFACE</small></div>
+    <div class="stat"><strong id="aiStat">READY</strong><small>CHAT CHANNEL</small></div>
+    <div class="stat"><strong>08</strong><small>COMMAND MODULES</small></div>
+    <div class="stat"><strong id="requestCount">00</strong><small>REQUESTS THIS SESSION</small></div>
+  </section>
+
+  <div class="lower">
+    <section class="panel"><div class="section-title">MODULE STATUS</div>
+      <div class="listrow"><div>◈ &nbsp; AI Core<small>Servidor /api/chat</small></div><span class="state ready">CONNECTED*</span></div>
+      <div class="listrow"><div>⎇ &nbsp; Agent Network<small>Arquitectura de agentes</small></div><span class="state idle">PLANNED</span></div>
+      <div class="listrow"><div>◉ &nbsp; Memory Core<small>Memoria persistente</small></div><span class="state idle">PLANNED</span></div>
+      <div class="listrow"><div>⚙ &nbsp; Invention Lab<small>Entorno de diseño</small></div><span class="state idle">STANDBY</span></div>
+    </section>
+    <section class="panel"><div class="section-title">DEVELOPMENT ROADMAP</div><div class="timeline">
+      <div class="timeitem"><time>PHASE 01</time><i class="time-dot"></i><div>Interface foundation<small>Completed · V5.4 preserved</small></div></div>
+      <div class="timeitem"><time>PHASE 02</time><i class="time-dot"></i><div>Command Center V6.0<small>Current · Frontend redesign</small></div></div>
+      <div class="timeitem"><time>PHASE 03</time><i class="time-dot" style="background:#555"></i><div>AI engine verification<small>Next · Validate server and model</small></div></div>
+      <div class="timeitem"><time>PHASE 04</time><i class="time-dot" style="background:#555"></i><div>Memory & agent framework<small>Planned · Controlled tools</small></div></div>
+    </div></section>
+  </div>
+
+  <section class="panel"><div class="section-title">SYSTEM MONITORING</div>
+    <div class="listrow"><div>Frontend interface</div><span class="state ready">OPERATIONAL</span></div>
+    <div class="listrow"><div>Chat endpoint configured</div><span class="state ready">/api/chat</span></div>
+    <div class="listrow"><div>Persistent memory</div><span class="state idle">NOT CONFIGURED</span></div>
+    <div class="listrow"><div>Autonomous agents</div><span class="state idle">NOT CONFIGURED</span></div>
+    <div class="muted" style="font-size:8px;margin-top:8px">*El endpoint está configurado en esta interfaz; la conexión real se confirma al enviar un mensaje.</div>
+  </section>
+<section class="panel" id="memoryPanel" hidden>
+    <div class="section-title">S.O.R.E.N. MEMORY CORE</div>
+
+    <h3>Memoria persistente</h3>
+    <p class="muted">Almacenamiento privado de recuerdos autorizados.</p>
+
+    <div id="memoryLocked">
+      <input id="memoryToken" type="password"
+        placeholder="Introduce tu clave de acceso">
+      <button type="button" id="memoryUnlock">UNLOCK MEMORY</button>
+    </div>
+
+    <div id="memoryUnlocked" hidden>
+      <input id="memoryContent" type="text"
+        placeholder="Escribe un recuerdo">
+      <button type="button" id="memorySave">SAVE MEMORY</button>
+      <div id="memoryList"></div>
+      <button type="button" id="memoryLock">LOCK MEMORY</button>
+    </div>
+
+    <p id="memoryMessage" class="muted"></p>
+  </section>
+
+</main>
+
+<aside class="right">
+  <section class="panel"><div class="section-title">SYSTEM STATUS</div>
+    <div class="statusline"><i class="dot green"></i> Interface operational</div>
+    <div class="statusline"><i class="dot" id="apiDot"></i><span id="apiStatus">Chat endpoint awaiting test</span></div>
+    <div class="statusline"><i class="dot"></i> Voice tools browser-based</div>
+    <div class="section-title" style="margin-top:14px">SESSION ACTIVITY</div><div class="meter"><i id="loadMeter"></i></div>
+    <div class="muted" style="font-size:9px">Visual indicator · not a hardware CPU reading</div>
+  </section>
+  <section class="panel"><div class="section-title">ACTIVE PROJECTS</div>
+    <div class="listrow"><div>S.O.R.E.N. ULTIMATE<small>Personal AI command center</small></div><span class="state">ACTIVE</span></div>
+    <div class="listrow"><div>PROJECT IRON MIND<small>Learning pathway</small></div><span class="state idle">PLANNED</span></div>
+  </section>
+  <section class="panel"><div class="section-title">ACTIVITY FEED</div>
+    <div class="activity"><time>BOOT</time> V6.0 interface initialized</div>
+    <div class="activity"><time>CORE</time> Voice and text controls loaded</div>
+    <div class="activity" id="activity"><time>READY</time> Awaiting command</div>
+  </section>
+  <section class="panel"><div class="section-title">QUICK COMMANDS</div><div class="quick">
+    <button type="button" data-command="Estado del sistema">SYSTEM STATUS</button>
+    <button type="button" data-command="Ayúdame con mi proyecto S.O.R.E.N.">PROJECT HELP</button>
+    <button type="button" data-command="¿Quién eres?">IDENTITY</button>
+    <button type="button" data-command="¿Qué puedes hacer?">CAPABILITIES</button>
+  </div></section>
+</aside>
+</div>
+
+<section class="panel console">
+  <div class="console-head"><div><div class="section-title">VOICE / TEXT INTERFACE</div><b>Consola de comunicación con S.O.R.E.N.</b></div><span class="pill" id="consoleState">CHANNEL STANDBY</span></div>
+  <div class="messages" id="messages" aria-live="polite"><div class="msg"><span class="who">S.O.R.E.N.</span>Consola V6.0 preparada, Señor. Puede escribir un comando o activar el micrófono.</div></div>
+  <div class="voice-tools">
+    <select id="language" aria-label="Idioma"><option value="es-ES">Español</option><option value="en-US">English</option></select>
+    <button type="button" id="mic">🎙 HABLAR</button>
+    <button type="button" id="speak" class="active">🔊 VOZ ACTIVADA</button>
+    <span class="muted" style="font-size:8px" id="voiceCapability">VOICE INTERFACE</span>
+  </div>
+  <form class="composer" id="form"><input id="entry" autocomplete="off" placeholder="Escriba un comando, Señor…" aria-label="Mensaje"><button class="send" id="sendButton" type="submit">ENVIAR</button></form>
+  <div class="voice-note" id="voiceStatus">Micrófono listo cuando usted lo active. El navegador solicitará permiso.</div>
+  <div class="muted" style="font-size:8px;margin-top:8px">La voz utiliza las funciones disponibles del navegador. El procesamiento de texto se envía al endpoint existente /api/chat. La memoria y los agentes aún no están implementados.</div>
+</section>
+<footer class="foot"><span>S.O.R.E.N. ULTIMATE · V6.0 COMMAND CENTER</span><span>CRIMSON PROTOCOL · FRONTEND BUILD</span></footer>
+</div>
+
+<script>
+'use strict';
+const form=document.getElementById('form');
+const entry=document.getElementById('entry');
+const messages=document.getElementById('messages');
+const activity=document.getElementById('activity');
+const language=document.getElementById('language');
+const mic=document.getElementById('mic');
+const speakBtn=document.getElementById('speak');
+const voiceStatus=document.getElementById('voiceStatus');
+const sendButton=document.getElementById('sendButton');
+const apiStatus=document.getElementById('apiStatus');
+const apiDot=document.getElementById('apiDot');
+const connectionBadge=document.getElementById('connectionBadge');
+const coreCaption=document.getElementById('coreCaption');
+const consoleState=document.getElementById('consoleState');
+const loadMeter=document.getElementById('loadMeter');
+const requestCount=document.getElementById('requestCount');
+let voiceOn=true;
+let recognition=null;
+let requests=0;
+let activeRequests=0;
+
+function timestamp(){
+  return new Date().toLocaleTimeString(language.value==='en-US'?'en-US':'es-ES',{hour:'2-digit',minute:'2-digit',hour12:false});
+}
+function add(text,who,cls=''){
+  const d=document.createElement('div');
+  d.className='msg '+cls;
+  const w=document.createElement('span');
+  w.className='who';
+  w.textContent=who;
+  d.append(w,document.createTextNode(String(text ?? '')));
+  messages.appendChild(d);
+  messages.scrollTop=messages.scrollHeight;
+  return d;
+}
+function logActivity(text){
+  const time=document.createElement('time');
+  time.textContent=timestamp();
+  activity.replaceChildren(time,document.createTextNode(' '+text));
+}
+function setApiState(state,label){
+  apiStatus.textContent=label;
+  apiDot.classList.toggle('green',state==='online');
+  connectionBadge.textContent=state==='online'?'● API ONLINE':state==='error'?'● API ERROR':'● CORE READY';
+  connectionBadge.style.borderColor=state==='error'?'#8b5727':'';
+  connectionBadge.style.color=state==='error'?'#e7b86a':'';
+}
+function speak(text){
+  if(!voiceOn||!('speechSynthesis' in window))return;
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang=language.value;
+  const voices=window.speechSynthesis.getVoices();
+  const prefix=language.value.slice(0,2).toLowerCase();
+  const preferred=voices.find(v=>v.lang.toLowerCase().startsWith(prefix)&&(v.name.toLowerCase().includes('natural')||v.name.toLowerCase().includes('enhanced')))
+    ||voices.find(v=>v.lang.toLowerCase().startsWith(prefix));
+  if(preferred)utterance.voice=preferred;
+  utterance.rate=.94;
+  utterance.pitch=.88;
+  window.speechSynthesis.speak(utterance);
+}
+async function send(text){
+  const message=String(text||'').trim();
+  if(!message||sendButton.disabled)return;
+  add(message,'SEÑOR','user');
+  entry.value='';
+  const pending=add(language.value==='en-US'?'Processing request…':'Procesando solicitud…','S.O.R.E.N.');
+  requests++;
+  activeRequests++;
+  requestCount.textContent=String(requests).padStart(2,'0');
+  sendButton.disabled=true;
+  entry.disabled=true;
+  coreCaption.textContent='NEURAL CORE · PROCESSING';
+  consoleState.textContent='PROCESSING';
+  loadMeter.style.width=Math.min(24+activeRequests*18,90)+'%';
+  logActivity('Command transmitted to /api/chat');
+  try{
+    const response=await fetch('/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message})
+    });
+    let data;
+    try{data=await response.json();}
+    catch(parseError){throw new Error('El servidor devolvió una respuesta que no es JSON.');}
+    if(!response.ok)throw new Error(data.error||('Error HTTP '+response.status));
+    if(!data||typeof data.answer!=='string')throw new Error('La respuesta del servidor no contiene el campo "answer".');
+    pending.remove();
+    add(data.answer,'S.O.R.E.N.');
+    speak(data.answer);
+    setApiState('online','Chat endpoint responding');
+    logActivity('Response received from AI endpoint');
+  }catch(error){
+    pending.remove();
+    const detail=error&&error.message?error.message:'Error desconocido';
+    add('No pude completar la solicitud. '+detail+' Compruebe que server.js esté ejecutándose y que /api/chat esté disponible.','S.O.R.E.N.','error');
+    setApiState('error','Chat endpoint connection failed');
+    logActivity('Connection error · check server');
+    console.error('S.O.R.E.N. chat error:',error);
+  }finally{
+    activeRequests=Math.max(0,activeRequests-1);
+    sendButton.disabled=false;
+    entry.disabled=false;
+    entry.focus();
+    if(activeRequests===0){
+      coreCaption.textContent='NEURAL CORE · STANDBY';
+      consoleState.textContent='CHANNEL READY';
+      loadMeter.style.width='24%';
+    }else{
+      loadMeter.style.width=Math.min(24+activeRequests*18,90)+'%';
+    }
+  }
+}
+// S.O.R.E.N. MEMORY CORE
+const memoryPanel = document.getElementById('memoryPanel');
+const memoryLocked = document.getElementById('memoryLocked');
+const memoryUnlocked = document.getElementById('memoryUnlocked');
+const memoryToken = document.getElementById('memoryToken');
+const memoryContent = document.getElementById('memoryContent');
+const memoryList = document.getElementById('memoryList');
+const memoryMessage = document.getElementById('memoryMessage');
+
+async function memoryRequest(url, method='GET', body=null) {
+  const options = {
+    method,
+    credentials: 'same-origin',
+    headers: {'Content-Type':'application/json'}
+  };
+  if(body) options.body = JSON.stringify(body);
+
+  const response = await fetch(url, options);
+  const data = await response.json();
+
+  if(!response.ok) throw new Error(data.error || 'Error de memoria');
+  return data;
+}
+
+async function loadMemories() {
+  const data = await memoryRequest('/api/memories');
+  memoryList.replaceChildren();
+
+  data.memories.forEach(memory => {
+    const item = document.createElement('div');
+    const content = document.createElement('span');
+    const remove = document.createElement('button');
+
+    content.textContent = memory.content;
+    remove.textContent = 'ELIMINAR';
+
+    remove.addEventListener('click', async () => {
+      try {
+        await memoryRequest('/api/memories/' + encodeURIComponent(memory.id), 'DELETE');
+        await loadMemories();
+      } catch(error) {
+        memoryMessage.textContent = error.message;
+      }
+    });
+
+    item.append(content, remove);
+    memoryList.appendChild(item);
+  });
+
+  memoryMessage.textContent = data.memories.length + ' recuerdos almacenados.';
+}
+
+document.getElementById('memoryUnlock').addEventListener('click', async () => {
+  try {
+    await memoryRequest('/api/memory/unlock', 'POST', {
+      token: memoryToken.value
+    });
+    memoryToken.value = '';
+    memoryLocked.hidden = true;
+    memoryUnlocked.hidden = false;
+    await loadMemories();
+  } catch(error) {
+    memoryMessage.textContent = error.message;
+  }
+});
+
+document.getElementById('memorySave').addEventListener('click', async () => {
+  try {
+    const content = memoryContent.value.trim();
+    if(!content) throw new Error('Escribe un recuerdo primero.');
+
+    await memoryRequest('/api/memories', 'POST', {
+      approved: true,
+      content
+    });
+
+    memoryContent.value = '';
+    await loadMemories();
+  } catch(error) {
+    memoryMessage.textContent = error.message;
+  }
+});
+
+document.getElementById('memoryLock').addEventListener('click', async () => {
+  try {
+    await memoryRequest('/api/memory/lock', 'POST');
+    memoryUnlocked.hidden = true;
+    memoryLocked.hidden = false;
+    memoryList.replaceChildren();
+    memoryMessage.textContent = 'Memory Core bloqueado.';
+  } catch(error) {
+    memoryMessage.textContent = error.message;
+  }
+});
+
+document.querySelectorAll('.navitem').forEach(item=>{
+  item.addEventListener('click',()=>{
+    document.querySelectorAll('.navitem').forEach(nav=>nav.classList.remove('active'));
+    item.classList.add('active');
+
+    const module=item.dataset.module;
+    const center=document.querySelector('.center');
+
+    if(module==='Memory Core'){
+      Array.from(center.children).forEach(el=>{
+        el.hidden=true;
+      });
+      memoryPanel.hidden=false;
+      return;
+    }
+
+    memoryPanel.hidden=true;
+
+    Array.from(center.children).forEach(el=>{
+      el.hidden=false;
+    });
+
+    send(module==='Central Command'
+      ?'Estado del sistema'
+      :'Abre el módulo '+module+'. Indica qué funciones están disponibles actualmente y cuáles están pendientes de implementar.');
+  });
+});
+
+document.querySelectorAll('[data-command]').forEach(button=>{
+  button.addEventListener('click',()=>send(button.dataset.command));
+});
+form.addEventListener('submit',event=>{
+  event.preventDefault();
+  send(entry.value);
+});
+
+const SpeechRecognitionAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognitionAPI){
+  recognition=new SpeechRecognitionAPI();
+  recognition.continuous=false;
+  recognition.interimResults=false;
+  recognition.onstart=()=>{
+    mic.classList.add('active');
+    voiceStatus.textContent=language.value==='en-US'?'Listening…':'Escuchando…';
+    coreCaption.textContent='NEURAL CORE · LISTENING';
+  };
+  recognition.onresult=event=>{
+    const heard=event.results[0][0].transcript;
+    entry.value=heard;
+    voiceStatus.textContent=language.value==='en-US'?'Command recognized.':'Comando reconocido.';
+    send(heard);
+  };
+  recognition.onerror=event=>{
+    voiceStatus.textContent='Micrófono: '+event.error+'. Compruebe los permisos del navegador.';
+    coreCaption.textContent='NEURAL CORE · STANDBY';
+  };
+  recognition.onend=()=>{
+    mic.classList.remove('active');
+    if(activeRequests===0)coreCaption.textContent='NEURAL CORE · STANDBY';
+  };
+}else{
+  mic.disabled=true;
+  voiceStatus.textContent='Este navegador no ofrece reconocimiento de voz. Puede utilizar escritura y voz de salida.';
+  document.getElementById('voiceCapability').textContent='MICROPHONE API UNAVAILABLE';
+}
+mic.addEventListener('click',()=>{
+  if(!recognition)return;
+  recognition.lang=language.value;
+  try{recognition.start();}
+  catch(error){voiceStatus.textContent='El reconocimiento ya está activo. Espere un momento e inténtelo de nuevo.';}
+});
+speakBtn.addEventListener('click',()=>{
+  voiceOn=!voiceOn;
+  speakBtn.classList.toggle('active',voiceOn);
+  speakBtn.textContent=voiceOn?'🔊 VOZ ACTIVADA':'🔇 VOZ DESACTIVADA';
+  if(!voiceOn&&window.speechSynthesis)window.speechSynthesis.cancel();
+});
+language.addEventListener('change',()=>{
+  voiceStatus.textContent=language.value==='en-US'?'English selected.':'Español seleccionado.';
+  document.documentElement.lang=language.value==='en-US'?'en':'es';
+});
+function updateClock(){
+  document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-GB',{hour12:false});
+}
+updateClock();
+setInterval(updateClock,1000);
+</script>
+</body>
+</html>
+

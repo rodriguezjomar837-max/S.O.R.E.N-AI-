@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#041326">
+<title>S.O.R.E.N. ULTIMATE — Command Center</title>
+<style>
+:root{
+  --bg:#020b18;--panel:#071a30;--panel2:#0b2440;--cyan:#18dfff;
+  --cyan2:#72efff;--muted:#82a7c4;--line:#174668;--white:#eaf8ff;
+  --green:#35e7bd;--amber:#ffc66b;--red:#ff6680;
+  --glow:0 0 24px #00cfff30;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--white);font:13px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at 50% 5%,#0b3456 0,transparent 43%),radial-gradient(ellipse at 90% 65%,#062440 0,transparent 35%),var(--bg)}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:1800px;margin:auto;padding:12px 16px 10px}
+.top{height:66px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:0 4px 12px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.sigil{width:42px;height:42px;border:1px solid var(--cyan);border-radius:50%;display:grid;place-items:center;color:var(--cyan2);font-size:20px;font-weight:800;box-shadow:0 0 18px #00dfff55,inset 0 0 12px #00dfff22}
+h1{font-size:19px;letter-spacing:5px;margin:0}.sub{font-size:8px;letter-spacing:2px;color:var(--muted);margin-top:2px}
+.topright{display:flex;align-items:center;gap:14px;color:#c3dbea;font-size:10px}.clock{font-variant-numeric:tabular-nums;font-size:15px;color:var(--cyan2)}
+.live{padding:7px 10px;border:1px solid #17658a;background:#082b45;color:var(--cyan2);border-radius:20px;font-size:9px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr) 285px;gap:12px;margin-top:13px;align-items:stretch}
+.panel{background:linear-gradient(145deg,#0a2038f5,#061326f8);border:1px solid var(--line);border-radius:9px;padding:14px;box-shadow:0 8px 28px #0007,0 0 16px #00bfff0b,inset 0 0 18px #00aaff08}
+.sidebar{min-height:700px;display:flex;flex-direction:column}
+.eyebrow,.section-title{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#9dc4df}
+.nav{display:grid;gap:5px;margin-top:13px}
+.navitem{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border:1px solid transparent;background:transparent;color:#b7cddd;border-radius:6px;font-size:11px;transition:.2s}
+.navitem:hover,.navitem.active{background:linear-gradient(90deg,#0b3b5b,#0a2038);border-color:#17658a;color:#fff}
+.navitem.active{border-left:3px solid var(--cyan)}
+.navitem .ico{width:19px;text-align:center;color:var(--cyan2);font-size:15px}
+.navhint{margin-left:auto;font-size:8px;color:#7295b1}
+.sidebar-bottom{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.userline{display:flex;align-items:center;gap:9px}.avatar{width:31px;height:31px;border:1px solid #1684a9;border-radius:50%;display:grid;place-items:center;color:var(--cyan2)}
+.userline b{font-size:10px}.userline small{display:block;color:var(--muted);font-size:9px}
+.center{display:grid;gap:12px;align-content:start;min-width:0}
+.dashboard-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+}
+
+.hero{
+  grid-row:1;
+  grid-column:1;
+  min-height:480px;
+}
+
+.overview{display:grid;gap:7px;align-content:start}
+.mini-status{padding:9px;border:1px solid #174668;background:#07172a;border-radius:6px;font-size:10px}
+.mini-status b{display:block;color:#e8f8ff}.mini-status small{color:var(--green);font-size:9px}
+.hero{min-height:285px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#0b3554 0,#071a30 56%,#061326 100%)}
+.hero:before{content:"";position:absolute;inset:12%;border:1px solid #0b83a8;border-radius:50%;opacity:.22;transform:scaleY(.34);box-shadow:0 0 35px #00dfff33}
+.orb-area{min-height:245px;width:100%;display:grid;place-items:center;position:relative}
+.orb{width:178px;height:178px;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 48% 43%,#168db0 0,#075078 35%,#041326 73%);border:1px solid #52eaff;box-shadow:0 0 30px #00cfff70,inset 0 0 35px #00cfff55,0 0 100px #00cfff30;animation:pulse 4s ease-in-out infinite}
+.orb:before,.orb:after{content:"";position:absolute;inset:-15px;border:1px solid #35dfff;border-radius:50%;transform:rotateX(68deg) rotate(18deg);animation:orbit 13s linear infinite}
+.orb:after{inset:-29px;opacity:.5;transform:rotateY(68deg) rotate(-15deg);animation:orbitReverse 17s linear infinite}
+.orb-ring{position:absolute;inset:-6px;border:1px dashed #72efff;border-radius:50%;opacity:.6;animation:orbit 24s linear infinite}
+.orb-core{font-size:20px;letter-spacing:3px;color:#c3faff;text-shadow:0 0 15px #00dfff}
+.orb-caption{position:absolute;bottom:4px;color:#a2c4db;font-size:8px;letter-spacing:2px}
+@keyframes pulse{0%,100%{filter:brightness(.9)}50%{filter:brightness(1.25)}}
+@keyframes orbit{to{transform:rotateX(68deg) rotate(378deg)}}
+@keyframes orbitReverse{to{transform:rotateY(68deg) rotate(-375deg)}}
+.hero-copy{position:absolute;left:16px;top:14px;font-size:8px;letter-spacing:1.5px;color:#8db8d2}
+.hero-version{position:absolute;bottom:12px;font-size:9px;color:#72dff5;letter-spacing:2px}
+.intel-feed{display:grid;gap:8px;align-content:start}.feed-item{padding:9px;border:1px solid #174668;background:#07172a;border-radius:6px;font-size:9px;color:#d4e8f5}.feed-item small{display:block;color:var(--muted);margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:#061426;border:1px solid var(--line);padding:11px;border-radius:7px;min-width:0}
+.stat strong{display:block;font-size:16px;letter-spacing:1px;white-space:nowrap}.stat small{font-size:8px;color:var(--muted);letter-spacing:1.2px}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.listrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #17344d;font-size:10px}.listrow:last-child{border:0}
+.listrow small{display:block;color:var(--muted);font-size:9px;margin-top:2px}
+.state{font-size:8px;color:var(--cyan2);border:1px solid #17658a;padding:3px 6px;border-radius:4px;white-space:nowrap}.state.idle{color:#a0b6c7;border-color:#35516a}.state.ready{color:var(--green);border-color:#247b6b}
+.timeline{display:grid;gap:12px;margin-top:13px}.timeitem{display:grid;grid-template-columns:58px 9px 1fr;gap:8px;align-items:start;font-size:10px}.timeitem time{font-size:9px;color:#9abbd2}.time-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);margin-top:4px;box-shadow:0 0 8px var(--cyan)}.timeitem small{display:block;color:var(--muted);font-size:9px}
+.right{display:grid;gap:12px;align-content:start}
+.statusline{display:flex;align-items:center;gap:8px;padding:8px 0;color:#c7dce9;font-size:10px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);flex:none}.dot.green{background:var(--green);box-shadow:0 0 8px var(--green)}
+.meter{height:4px;background:#1a354b;border-radius:4px;margin:8px 0 12px;overflow:hidden}.meter i{display:block;height:100%;width:24%;background:linear-gradient(90deg,#087ca7,#22e4ff);transition:width .3s}
+.activity{font-size:9px;color:#b9d1e1;padding:9px 0;border-bottom:1px solid #17344d}.activity:last-child{border:0}.activity time{color:var(--cyan2);margin-right:6px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.quick button,.voice-tools button,.voice-tools select,.memory-action{padding:9px 7px;background:#08233b;border:1px solid #17628b;color:#e1f8ff;border-radius:5px;font-size:9px}
+.quick button:hover,.voice-tools button:hover,.memory-action:hover{background:#0b3a59;border-color:var(--cyan)}
+.console{margin-top:13px}.console-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}.console-head b{font-size:11px}
+.messages{height:120px;overflow:auto;padding:11px 2px;display:flex;flex-direction:column;gap:8px}
+.msg{align-self:flex-start;max-width:90%;background:#10283d;border-left:2px solid var(--cyan);padding:8px 10px;border-radius:4px;color:#dcecf6;font-size:10px;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:#0b3a55;border-left:0;border-right:2px solid var(--cyan)}.msg.error{border-left-color:var(--amber)}
+.who{display:block;color:var(--cyan2);font-size:8px;letter-spacing:1px;margin-bottom:3px}
+.composer{display:flex;gap:7px;border-top:1px solid var(--line);padding-top:10px}.composer input,.memory-input{flex:1;min-width:0;background:#030e1d;border:1px solid #24516f;border-radius:5px;padding:11px;color:white;outline:0;font-size:11px}
+.composer input:focus,.memory-input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #00cfff20}
+.send{background:linear-gradient(90deg,#0785b5,#16dfff);color:#00111e;border:0;border-radius:5px;padding:0 18px;font-size:9px;font-weight:800;letter-spacing:1px}.send:disabled{opacity:.55;cursor:wait}
+.voice-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:9px}.voice-tools button.active{background:#075174;border-color:var(--cyan);color:white}.voice-tools button:disabled{opacity:.45;cursor:not-allowed}
+.voice-note{font-size:8px;color:var(--muted);margin-top:7px}.muted{color:var(--muted)}
+.foot{display:flex;justify-content:space-between;gap:10px;color:#7292aa;font-size:8px;letter-spacing:1px;padding:13px 4px 2px}
+#memoryPanel[hidden]{display:none!important}
+#memoryPanel input{display:block;width:100%;margin:9px 0}
+#memoryList{display:grid;gap:8px;margin:12px 0}
+#memoryList>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #174668;border-radius:6px;background:#06172a;font-size:10px}
+#memoryList button,#memoryUnlock,#memorySave,#memoryLock{padding:9px 12px;border:1px solid #167ca4;background:#082d48;color:#dffaff;border-radius:5px;font-size:9px}
+#memoryMessage{font-size:10px;margin-top:10px}
+.bottom-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:10px 13px;border:1px solid var(--line);border-radius:8px;background:#06172a}
+.bottom-chip{font-size:9px;color:#a9c7da}.bottom-chip b{color:var(--cyan2);font-weight:600}
+@media(max-width:1180px){.layout{grid-template-columns:180px minmax(0,1fr)}.right{grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar{min-height:650px}.dashboard-grid{grid-template-columns:170px minmax(0,1fr)}.intel-feed{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.app{padding:9px}.layout{display:flex;flex-direction:column}.sidebar{width:100%;min-height:0}.nav{grid-template-columns:repeat(4,1fr)}.navitem{justify-content:center;flex-direction:column;gap:4px;padding:8px 3px;text-align:center;font-size:8px}.navitem .ico{font-size:14px}.navhint,.sidebar-bottom{display:none}.center,.right{width:100%}.dashboard-grid{grid-template-columns:1fr 1fr}.hero{min-height:245px}.intel-feed{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.right{display:grid;grid-template-columns:1fr 1fr}.right .panel:last-child{grid-column:span 2}.topright .clock{display:none}}
+@media(max-width:520px){.top{align-items:flex-start}.sub{font-size:7px;letter-spacing:1px;max-width:205px}.topright{gap:5px}.live{font-size:8px;padding:6px}.dashboard-grid{grid-template-columns:1fr}.overview{grid-template-columns:repeat(2,1fr)}.hero{min-height:230px}.orb{width:150px;height:150px}.intel-feed{grid-template-columns:1fr}.lower{grid-template-columns:1fr}.right{grid-template-columns:1fr}.right .panel:last-child{grid-column:auto}.console-head{align-items:flex-start}.messages{height:155px}.foot{font-size:7px;flex-direction:column}.bottom-strip{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+/* =====================================
+   SOREN ULTIMATE — HOLOGRAPHIC 3D
+===================================== */
+
+:root {
+  --bg: #020611;
+  --panel: rgba(7, 20, 43, .78);
+  --panel2: rgba(12, 35, 65, .88);
+  --cyan: #16eaff;
+  --cyan2: #9af7ff;
+  --muted: #86a9c8;
+  --line: rgba(36, 190, 255, .27);
+  --white: #edfbff;
+  --glow: 0 0 25px rgba(0, 220, 255, .18);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 35%, #102e60 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 15%, #10285c 0%, transparent 35%),
+    radial-gradient(ellipse at 10% 90%, #063b55 0%, transparent 40%),
+    #020611;
+}
+
+.panel {
+  background: linear-gradient(
+    145deg,
+    rgba(12, 36, 68, .82),
+    rgba(3, 12, 29, .91)
+  );
+  border: 1px solid rgba(49, 205, 255, .3);
+  border-radius: 15px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 12px 35px #0008,
+    inset 0 0 25px rgba(0, 200, 255, .035),
+    0 0 18px rgba(0, 200, 255, .07);
+  transition: border-color .3s, box-shadow .3s;
+}
+
+.panel:hover {
+  border-color: rgba(66, 226, 255, .55);
+  box-shadow: 0 0 24px rgba(0, 200, 255, .12);
+}
+
+.sigil {
+  width: 48px;
+  height: 48px;
+  border: 1px solid #5ceeff;
+  box-shadow:
+    0 0 15px #00dfff,
+    0 0 35px #00aaff55,
+    inset 0 0 15px #00dfff55;
+  background: radial-gradient(circle, #125b82, #041326);
+}
+
+h1 {
+  color: #e6fbff;
+  text-shadow: 0 0 15px #00cfff88;
+}
+
+.hero {
+  min-height: 330px;
+  border-color: #26dfff66;
+  background:
+    radial-gradient(circle at center, #104b78 0%, #071b3a 45%, #030b1c 100%);
+  box-shadow:
+    inset 0 0 55px #00cfff18,
+    0 0 30px #00cfff16;
+}
+
+.orb {
+  width: 195px;
+  height: 195px;
+  background:
+    radial-gradient(circle at 35% 30%, #a6ffff 0%, #23c9ef 9%, #08638e 32%, #09254f 65%, #020611 100%);
+  border: 1px solid #a1faff;
+  box-shadow:
+    0 0 18px #00eaff,
+    0 0 45px #00aaff99,
+    0 0 100px #006eff55,
+    inset 0 0 35px #5cf4ff88;
+}
+
+.orb-ring {
+  border: 1px dashed #a1faff;
+  box-shadow: 0 0 15px #00dfff66;
+}
+
+.orb-core {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-shadow:
+    0 0 10px #fff,
+    0 0 25px #00eaff;
+}
+
+.navitem {
+  border-radius: 9px;
+  padding: 12px;
+  transition: all .25s ease;
+}
+
+.navitem:hover,
+.navitem.active {
+  background: linear-gradient(90deg, #075078aa, #0a2448aa);
+  box-shadow: inset 0 0 15px #00dfff18, 0 0 12px #00cfff18;
+}
+
+.stat,
+.mini-status,
+.feed-item {
+  border-radius: 10px;
+  background: rgba(3, 15, 34, .78);
+  border-color: rgba(37, 183, 255, .23);
+}
+
+.composer input,
+.memory-input {
+  border-radius: 10px;
+  background: rgba(2, 10, 25, .9);
+  border-color: #23658b;
+}
+
+.send {
+  border-radius: 10px;
+  box-shadow: 0 0 15px #00dfff55;
+  transition: .25s;
+}
+
+.send:hover {
+  box-shadow: 0 0 25px #00dfff99;
+  filter: brightness(1.15);
+}
+
+.live {
+  border-radius: 30px;
+  box-shadow: 0 0 12px #00dfff22;
+}
+
+.console {
+  border-color: #28cfff55;
+  box-shadow: 0 0 30px #00cfff12;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    min-height: 285px;
+  }
+
+  .orb {
+    width: 165px;
+    height: 165px;
+  }
+}
+
+/* SOREN - CENTRAL HOLOGRAPHIC CORE */
+.center{
+  min-height:calc(100vh - 100px);
+  align-content:center;
+}
+
+.dashboard-grid{
+  grid-template-columns:1fr !important;
+  align-content:center;
+}
+
+.hero{
+  grid-column:1 !important;
+  grid-row:1 !important;
+  min-height:min(65vh,560px);
+}
+/* SOREN - ENERGY CORE */
+.orb{
+  animation:pulse 2.5s ease-in-out infinite,
+            coreGlow 4s ease-in-out infinite;
+}
+
+.orb-core{
+  animation:textGlow 2s ease-in-out infinite;
+}
+
+@keyframes coreGlow{
+  0%,100%{
+    box-shadow:0 0 30px #00cfff70,
+    inset 0 0 35px #00cfff55,
+    0 0 70px #00cfff30;
+  }
+  50%{
+    box-shadow:0 0 55px #00eaff,
+    inset 0 0 55px #00cfff99,
+    0 0 130px #00cfff80;
+  }
+}
+
+@keyframes textGlow{
+  0%,100%{text-shadow:0 0 10px #00dfff;}
+  50%{text-shadow:0 0 30px #00eaff,0 0 50px #008cff;}
+}
+/* SOREN - 3D ORBITAL SYSTEM */
+.orb:before{
+  animation:orbit 7s linear infinite;
+  box-shadow:0 0 18px #00eaff88;
+}
+
+.orb:after{
+  animation:orbitReverse 10s linear infinite;
+  box-shadow:0 0 22px #8b5cff88;
+}
+
+.orb-ring{
+  animation:orbit 5s linear infinite;
+  border-color:#a5f5ff;
+  box-shadow:0 0 12px #00dfff;
+}
+/* SOREN - ENERGY PARTICLES */
+.orb-area:before,
+.orb-area:after{
+  content:"";
+  position:absolute;
+  width:280px;
+  height:280px;
+  border:1px dotted #00dfff55;
+  border-radius:50%;
+  pointer-events:none;
+  animation:particleOrbit 18s linear infinite;
+}
+
+.orb-area:after{
+  width:340px;
+  height:340px;
+  border-color:#9b70ff55;
+  animation:particleOrbit 25s linear infinite reverse;
+}
+
+@keyframes particleOrbit{
+  from{transform:rotate(0deg) scaleY(.65);}
+  to{transform:rotate(360deg) scaleY(.65);}
+}
+/* SOREN - HOLOGRAPHIC AURA */
+.hero{
+  background:
+    radial-gradient(ellipse at center,
+      #075b83 0%,
+      #102d58 35%,
+      #09152d 70%,
+      #050b19 100%);
+}
+
+.orb-area{
+  isolation:isolate;
+}
+
+.orb{
+  z-index:2;
+}
+
+.orb-area:before{
+  filter:blur(35px);
+  opacity:.45;
+}
+
+.orb-area:after{
+  filter:blur(45px);
+  opacity:.35;
+}
+/* SOREN - ACTIVE CORE */
+.hero:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(
+    115deg,
+    transparent 35%,
+    #00dfff0c 48%,
+    #8b5cff18 50%,
+    transparent 65%
+  );
+  background-size:200% 100%;
+  animation:scanCore 6s linear infinite;
+}
+
+@keyframes scanCore{
+  from{background-position:200% 0;}
+  to{background-position:-200% 0;}
+}
+
+.orb-caption{
+  text-shadow:0 0 12px #00dfff;
+  animation:textGlow 2s ease-in-out infinite;
+}
+/* SOREN - GLASS HOLOGRAPHIC INTERFACE */
+.panel{
+  background:linear-gradient(
+    145deg,
+    rgba(9,35,65,.78),
+    rgba(5,14,32,.88)
+  );
+  border:1px solid rgba(0,220,255,.24);
+  box-shadow:
+    inset 0 0 25px rgba(0,190,255,.035),
+    0 0 18px rgba(0,190,255,.07);
+  backdrop-filter:blur(14px);
+}
+
+.panel:hover{
+  border-color:rgba(0,230,255,.48);
+  box-shadow:
+    inset 0 0 25px rgba(0,190,255,.07),
+    0 0 25px rgba(0,190,255,.13);
+  transition:.3s ease;
+}
+/* SOREN - LIVE STATUS */
+.live{
+  border:1px solid #00eaff66;
+  box-shadow:0 0 12px #00dfff33;
+  animation:livePulse 2s ease-in-out infinite;
+}
+
+.dot.green{
+  box-shadow:0 0 10px #00ffae;
+  animation:livePulse 1.5s ease-in-out infinite;
+}
+
+@keyframes livePulse{
+  0%,100%{opacity:.65;filter:brightness(.9);}
+  50%{opacity:1;filter:brightness(1.5);}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><div class="sigil">S</div><div><h1>S.O.R.E.N.</h1><div class="sub">STRATEGIC OPERATIONAL RESPONSIVE ELECTRONIC NETWORK</div></div></div>
+  <div class="topright"><span class="clock" id="clock">--:--:--</span><span class="live" id="connectionBadge">● CORE READY</span></div>
+</header>
+
+<div class="layout">
+<aside class="panel sidebar">
+  <div class="eyebrow">Command Navigation</div>
+  <nav class="nav" aria-label="Navegación principal">
+    <button class="navitem active" type="button" data-module="Central Command"><span class="ico">▦</span>Command Center</button>
+    <button class="navitem" type="button" data-module="AI Core"><span class="ico">◉</span>AI Core</button>
+    <button class="navitem" type="button" data-module="Agent Network"><span class="ico">⌘</span>Agents <span class="navhint">02</span></button>
+    <button class="navitem" type="button" data-module="Tasks"><span class="ico">▤</span>Tasks</button>
+    <button class="navitem" type="button" data-module="Projects"><span class="ico">◇</span>Projects</button>
+    <button class="navitem" type="button" data-module="Memory Core"><span class="ico">▧</span>Memory</button>
+    <button class="navitem" type="button" data-module="Conversations"><span class="ico">▱</span>Conversations</button>
+    <button class="navitem" type="button" data-module="Knowledge"><span class="ico">◎</span>Knowledge Base</button>
+    <button class="navitem" type="button" data-module="Tools and Skills"><span class="ico">⚙</span>Tools & Skills</button>
+    <button class="navitem" type="button" data-module="Workflows"><span class="ico">⌁</span>Workflows</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="eyebrow">Authorized operator</div><div class="userline"><div class="avatar">S</div><div><b>COMMANDER</b><small>S.O.R.E.N. ACCESS</small></div></div></div>
+</aside>
+
+<main class="center">
+  <div class="dashboard-grid" id="dashboardContent">
+    <section class="panel overview">
+      <div class="section-title">AI CORE OVERVIEW</div>
+      <div class="mini-status"><b>◉ AI Core</b><small id="aiOverview">Awaiting API test</small></div>
+      <div class="mini-status"><b>▧ Memory</b><small>Persistent storage ready</small></div>
+      <div class="mini-status"><b>♬ Voice</b><small id="voiceOverview">Browser voice tools</small></div>
+      <div class="mini-status"><b>⌘ Agents</b><small>Framework planned</small></div>
+      <div class="mini-status"><b>◇ System</b><small>Interface operational</small></div>
+    </section>
+    <section class="panel hero">
+      <div class="hero-copy">S.O.R.E.N. / CENTRAL INTELLIGENCE</div>
+      <div class="orb-area"><div class="orb"><div class="orb-ring"></div><span class="orb-core">S.O.R.E.N.</span></div><div class="orb-caption" id="coreCaption">NEURAL CORE · STANDBY</div></div>
+      <div class="hero-version">PERSONAL AI COMMAND CENTER · V7</div>
+    </section>
+    <section class="panel intel-feed">
+      <div class="section-title" style="grid-column:1/-1">LIVE INTELLIGENCE FEED</div>
+      <div class="feed-item">SYSTEM <small>Command interface initialized</small></div>
+      <div class="feed-item">MEMORY <small>Protected Memory Core available</small></div>
+      <div class="feed-item">VOICE <small>Browser voice controls loaded</small></div>
+      <div class="feed-item">API <small>Connection is verified when a message is sent</small></div>
+    </section>
+  </div>
+
+  <section class="stats">
+    <div class="stat"><strong>ONLINE</strong><small>INTERFACE</small></div>
+    <div class="stat"><strong id="aiStat">READY</strong><small>CHAT CHANNEL</small></div>
+    <div class="stat"><strong>10</strong><small>NAVIGATION MODULES</small></div>
+    <div class="stat"><strong id="requestCount">00</strong><small>SESSION REQUESTS</small></div>
+  </section>
+
+  <div class="lower">
+    <section class="panel"><div class="section-title">ACTIVE SYSTEMS</div>
+      <div class="listrow"><div>◉ &nbsp; AI Core<small>Server endpoint /api/chat</small></div><span class="state idle" id="aiModuleState">AWAITING TEST</span></div>
+      <div class="listrow"><div>▧ &nbsp; Memory Core<small>Protected persistent memory</small></div><span class="state ready">AVAILABLE</span></div>
+      <div class="listrow"><div>♬ &nbsp; Voice Interface<small>Browser speech tools</small></div><span class="state ready">LOADED</span></div>
+      <div class="listrow"><div>⌘ &nbsp; Agent Network<small>Future agent framework</small></div><span class="state idle">PLANNED</span></div>
+    </section>
+    <section class="panel"><div class="section-title">MISSION TIMELINE</div><div class="timeline">
+      <div class="timeitem"><time>PHASE 01</time><i class="time-dot"></i><div>Interface foundation<small>Completed</small></div></div>
+      <div class="timeitem"><time>PHASE 02</time><i class="time-dot"></i><div>Command Center redesign<small>Current · V7</small></div></div>
+      <div class="timeitem"><time>PHASE 03</time><i class="time-dot"></i><div>Memory integration<small>Next · Connect memory to chat</small></div></div>
+      <div class="timeitem"><time>PHASE 04</time><i class="time-dot"></i><div>Agent framework<small>Planned</small></div></div>
+    </div></section>
+  </div>
+
+  <section class="panel"><div class="section-title">SYSTEM MONITOR</div>
+    <div class="listrow"><div>Frontend interface</div><span class="state ready">OPERATIONAL</span></div>
+    <div class="listrow"><div>Chat endpoint</div><span class="state idle" id="chatMonitor">NOT TESTED</span></div>
+    <div class="listrow"><div>Persistent memory service</div><span class="state ready">AVAILABLE</span></div>
+    <div class="listrow"><div>Autonomous agents</div><span class="state idle">PLANNED</span></div>
+    <div class="muted" style="font-size:8px;margin-top:8px">La conexión real de IA solo se confirma después de una respuesta válida del servidor.</div>
+  </section>
+
+  <section class="panel" id="memoryPanel" hidden>
+    <div class="section-title">S.O.R.E.N. / MEMORY CORE</div>
+    <h2>Memoria persistente</h2>
+    <p class="muted">Almacenamiento privado de recuerdos autorizados.</p>
+    <div id="memoryLocked">
+      <input class="memory-input" id="memoryToken" type="password" autocomplete="current-password" placeholder="Introduce tu clave de acceso">
+      <button type="button" id="memoryUnlock">UNLOCK MEMORY</button>
+    </div>
+    <div id="memoryUnlocked" hidden>
+      <input class="memory-input" id="memoryContent" type="text" placeholder="Escribe un recuerdo">
+      <button type="button" id="memorySave">SAVE MEMORY</button>
+      <div id="memoryList"></div>
+      <button type="button" id="memoryLock">LOCK MEMORY</button>
+    </div>
+    <p id="memoryMessage" class="muted"></p>
+  </section>
+</main>
+
+<aside class="right">
+  <section class="panel"><div class="section-title">SYSTEM STATUS</div>
+    <div class="statusline"><i class="dot green"></i> Interface operational</div>
+    <div class="statusline"><i class="dot" id="apiDot"></i><span id="apiStatus">Chat endpoint awaiting test</span></div>
+    <div class="statusline"><i class="dot green"></i> Memory service available</div>
+    <div class="section-title" style="margin-top:13px">SESSION ACTIVITY</div><div class="meter"><i id="loadMeter"></i></div>
+    <div class="muted" style="font-size:9px">Visual activity indicator · not hardware telemetry</div>
+  </section>
+  <section class="panel"><div class="section-title">ACTIVE PROJECTS</div>
+    <div class="listrow"><div>S.O.R.E.N. ULTIMATE<small>Personal AI command center</small></div><span class="state">ACTIVE</span></div>
+    <div class="listrow"><div>MEMORY CORE<small>Protected memory service</small></div><span class="state ready">READY</span></div>
+    <div class="listrow"><div>AGENT NETWORK<small>Multi-agent framework</small></div><span class="state idle">PLANNED</span></div>
+  </section>
+  <section class="panel"><div class="section-title">ACTIVITY FEED</div>
+    <div class="activity"><time>BOOT</time> V7 interface initialized</div>
+    <div class="activity"><time>CORE</time> Chat and voice controls loaded</div>
+    <div class="activity" id="activity"><time>READY</time> Awaiting command</div>
+  </section>
+  <section class="panel"><div class="section-title">QUICK COMMANDS</div><div class="quick">
+    <button type="button" data-command="Estado del sistema">SYSTEM STATUS</button>
+    <button type="button" data-command="Ayúdame con mi proyecto S.O.R.E.N.">PROJECT HELP</button>
+    <button type="button" data-command="¿Quién eres?">IDENTITY</button>
+    <button type="button" data-command="¿Qué puedes hacer?">CAPABILITIES</button>
+  </div></section>
+</aside>
+</div>
+
+<section class="panel console">
+  <div class="console-head"><div><div class="section-title">VOICE / TEXT INTERFACE</div><b>Comunicación directa con S.O.R.E.N.</b></div><span class="live" id="consoleState">CHANNEL STANDBY</span></div>
+  <div class="messages" id="messages" aria-live="polite"><div class="msg"><span class="who">S.O.R.E.N.</span>Centro de mando V7 preparado. Puede escribir un comando o activar el micrófono.</div></div>
+  <div class="voice-tools">
+    <select id="language" aria-label="Idioma"><option value="es-ES">Español</option><option value="en-US">English</option></select>
+    <button type="button" id="mic">🎙 HABLAR</button>
+    <button type="button" id="speak" class="active">🔊 VOZ ACTIVADA</button>
+    <span class="muted" style="font-size:8px" id="voiceCapability">VOICE INTERFACE</span>
+  </div>
+  <form class="composer" id="form"><input id="entry" autocomplete="off" placeholder="Escriba un comando, Señor…" aria-label="Mensaje"><button class="send" id="sendButton" type="submit">ENVIAR</button></form>
+  <div class="voice-note" id="voiceStatus">Micrófono listo cuando usted lo active. El navegador solicitará permiso.</div>
+  <div class="muted" style="font-size:8px;margin-top:8px">La voz utiliza las funciones disponibles del navegador. El texto se envía a /api/chat. Memory Core dispone de su propio panel protegido; todavía no se inyectan recuerdos automáticamente en el chat.</div>
+</section>
+<div class="bottom-strip"><span class="bottom-chip">◉ SYSTEM <b>OPERATIONAL</b></span><span class="bottom-chip">▧ MEMORY <b>PROTECTED</b></span><span class="bottom-chip">♬ VOICE <b>BROWSER-BASED</b></span><span class="bottom-chip">S.O.R.E.N. ULTIMATE · V7 COMMAND CENTER</span></div>
+<footer class="foot"><span>S.O.R.E.N. ULTIMATE · V7</span><span>CYAN PROTOCOL · COMMAND CENTER</span></footer>
+</div>
+
+<script>
+'use strict';
+const form=document.getElementById('form');
+const entry=document.getElementById('entry');
+const messages=document.getElementById('messages');
+const activity=document.getElementById('activity');
+const language=document.getElementById('language');
+const mic=document.getElementById('mic');
+const speakBtn=document.getElementById('speak');
+const voiceStatus=document.getElementById('voiceStatus');
+const sendButton=document.getElementById('sendButton');
+const apiStatus=document.getElementById('apiStatus');
+const apiDot=document.getElementById('apiDot');
+const connectionBadge=document.getElementById('connectionBadge');
+const coreCaption=document.getElementById('coreCaption');
+const consoleState=document.getElementById('consoleState');
+const loadMeter=document.getElementById('loadMeter');
+const requestCount=document.getElementById('requestCount');
+let voiceOn=true,recognition=null,requests=0,activeRequests=0;
+
+function timestamp(){return new Date().toLocaleTimeString(language.value==='en-US'?'en-US':'es-ES',{hour:'2-digit',minute:'2-digit',hour12:false});}
+function add(text,who,cls=''){
+  const d=document.createElement('div');d.className='msg '+cls;
+  const w=document.createElement('span');w.className='who';w.textContent=who;
+  d.append(w,document.createTextNode(String(text??'')));messages.appendChild(d);messages.scrollTop=messages.scrollHeight;return d;
+}
+function logActivity(text){const time=document.createElement('time');time.textContent=timestamp();activity.replaceChildren(time,document.createTextNode(' '+text));}
+function setApiState(state,label){
+  apiStatus.textContent=label;apiDot.classList.toggle('green',state==='online');
+  connectionBadge.textContent=state==='online'?'● API ONLINE':state==='error'?'● API ERROR':'● CORE READY';
+  connectionBadge.style.borderColor=state==='error'?'#8b5727':'';
+  connectionBadge.style.color=state==='error'?'#ffc66b':'';
+  const aiStat=document.getElementById('aiStat');if(aiStat)aiStat.textContent=state==='online'?'ONLINE':state==='error'?'ERROR':'READY';
+  const aiOverview=document.getElementById('aiOverview');if(aiOverview)aiOverview.textContent=state==='online'?'Connected':state==='error'?'Connection error':'Awaiting API test';
+  const aiModuleState=document.getElementById('aiModuleState');if(aiModuleState){aiModuleState.textContent=state==='online'?'CONNECTED':state==='error'?'ERROR':'AWAITING TEST';aiModuleState.className='state '+(state==='online'?'ready':'idle');}
+  const chatMonitor=document.getElementById('chatMonitor');if(chatMonitor){chatMonitor.textContent=state==='online'?'RESPONDING':state==='error'?'ERROR':'NOT TESTED';chatMonitor.className='state '+(state==='online'?'ready':'idle');}
+}
+function speak(text){
+  if(!voiceOn||!('speechSynthesis'in window))return;
+  window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang=language.value;
+  const voices=window.speechSynthesis.getVoices(),prefix=language.value.slice(0,2).toLowerCase();
+  const preferred=voices.find(v=>v.lang.toLowerCase().startsWith(prefix)&&(v.name.toLowerCase().includes('natural')||v.name.toLowerCase().includes('enhanced')))||voices.find(v=>v.lang.toLowerCase().startsWith(prefix));
+  if(preferred)utterance.voice=preferred;utterance.rate=.94;utterance.pitch=.9;window.speechSynthesis.speak(utterance);
+}
+async function send(text){
+  const message=String(text||'').trim();if(!message||sendButton.disabled)return;
+  add(message,'SEÑOR','user');entry.value='';
+  const pending=add(language.value==='en-US'?'Processing request…':'Procesando solicitud…','S.O.R.E.N.');
+  requests++;activeRequests++;requestCount.textContent=String(requests).padStart(2,'0');
+  sendButton.disabled=true;entry.disabled=true;coreCaption.textContent='NEURAL CORE · PROCESSING';consoleState.textContent='PROCESSING';
+  loadMeter.style.width=Math.min(24+activeRequests*18,90)+'%';logActivity('Command transmitted to /api/chat');
+  try{
+    const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+    let data;try{data=await response.json();}catch(parseError){throw new Error('El servidor devolvió una respuesta que no es JSON.');}
+    if(!response.ok)throw new Error(data.error||('Error HTTP '+response.status));
+    if(!data||typeof data.answer!=='string')throw new Error('La respuesta del servidor no contiene el campo "answer".');
+    pending.remove();add(data.answer,'S.O.R.E.N.');speak(data.answer);setApiState('online','Chat endpoint responding');logActivity('Response received from AI endpoint');
+  }catch(error){
+    pending.remove();const detail=error&&error.message?error.message:'Error desconocido';
+    add('No pude completar la solicitud. '+detail+' Compruebe que server.js esté ejecutándose y que /api/chat esté disponible.','S.O.R.E.N.','error');
+    setApiState('error','Chat endpoint connection failed');logActivity('Connection error · check server');console.error('S.O.R.E.N. chat error:',error);
+  }finally{
+    activeRequests=Math.max(0,activeRequests-1);sendButton.disabled=false;entry.disabled=false;entry.focus();
+    if(activeRequests===0){coreCaption.textContent='NEURAL CORE · STANDBY';consoleState.textContent='CHANNEL READY';loadMeter.style.width='24%';}
+    else loadMeter.style.width=Math.min(24+activeRequests*18,90)+'%';
+  }
+}
+
+/* S.O.R.E.N. MEMORY CORE — existing protected API */
+const memoryPanel=document.getElementById('memoryPanel');
+const memoryLocked=document.getElementById('memoryLocked');
+const memoryUnlocked=document.getElementById('memoryUnlocked');
+const memoryToken=document.getElementById('memoryToken');
+const memoryContent=document.getElementById('memoryContent');
+const memoryList=document.getElementById('memoryList');
+const memoryMessage=document.getElementById('memoryMessage');
+async function memoryRequest(url,method='GET',body=null){
+  const options={method,credentials:'same-origin',headers:{'Content-Type':'application/json'}};
+  if(body)options.body=JSON.stringify(body);
+  const response=await fetch(url,options);const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'Error de memoria');return data;
+}
+async function loadMemories(){
+  const data=await memoryRequest('/api/memories');memoryList.replaceChildren();
+  data.memories.forEach(memory=>{
+    const item=document.createElement('div'),content=document.createElement('span'),remove=document.createElement('button');
+    content.textContent=memory.content;remove.textContent='ELIMINAR';
+    remove.addEventListener('click',async()=>{try{await memoryRequest('/api/memories/'+encodeURIComponent(memory.id),'DELETE');await loadMemories();}catch(error){memoryMessage.textContent=error.message;}});
+    item.append(content,remove);memoryList.appendChild(item);
+  });
+  memoryMessage.textContent=data.memories.length+' recuerdos almacenados.';
+}
+document.getElementById('memoryUnlock').addEventListener('click',async()=>{
+  try{await memoryRequest('/api/memory/unlock','POST',{token:memoryToken.value});memoryToken.value='';memoryLocked.hidden=true;memoryUnlocked.hidden=false;await loadMemories();}
+  catch(error){memoryMessage.textContent=error.message;}
+});
+document.getElementById('memorySave').addEventListener('click',async()=>{
+  try{
+    const content=memoryContent.value.trim();if(!content)throw new Error('Escribe un recuerdo primero.');
+    if(!window.confirm('¿Autorizas guardar este recuerdo en Memory Core?'))return;
+    await memoryRequest('/api/memories','POST',{approved:true,content});memoryContent.value='';await loadMemories();
+  }catch(error){memoryMessage.textContent=error.message;}
+});
+document.getElementById('memoryLock').addEventListener('click',async()=>{
+  try{await memoryRequest('/api/memory/lock','POST');memoryUnlocked.hidden=true;memoryLocked.hidden=false;memoryList.replaceChildren();memoryMessage.textContent='Memory Core bloqueado.';}
+  catch(error){memoryMessage.textContent=error.message;}
+});
+
+/* Navigation */
+document.querySelectorAll('.navitem').forEach(item=>{
+  item.addEventListener('click',()=>{
+    document.querySelectorAll('.navitem').forEach(nav=>nav.classList.remove('active'));item.classList.add('active');
+    const module=item.dataset.module,center=document.querySelector('.center');
+    if(module==='Memory Core'){
+      Array.from(center.children).forEach(el=>{el.hidden=true;});
+      memoryPanel.hidden=false;return;
+    }
+    memoryPanel.hidden=true;Array.from(center.children).forEach(el=>{el.hidden=false;});
+    if(module==='Central Command'){send('Estado del sistema');return;}
+    send('Abre el módulo '+module+'. Indica qué funciones están disponibles actualmente y cuáles están pendientes de implementar.');
+  });
+});
+document.querySelectorAll('[data-command]').forEach(button=>button.addEventListener('click',()=>send(button.dataset.command)));
+form.addEventListener('submit',event=>{event.preventDefault();send(entry.value);});
+
+const SpeechRecognitionAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognitionAPI){
+  recognition=new SpeechRecognitionAPI();recognition.continuous=false;recognition.interimResults=false;
+  recognition.onstart=()=>{mic.classList.add('active');voiceStatus.textContent=language.value==='en-US'?'Listening…':'Escuchando…';coreCaption.textContent='NEURAL CORE · LISTENING';};
+  recognition.onresult=event=>{const heard=event.results[0][0].transcript;entry.value=heard;voiceStatus.textContent=language.value==='en-US'?'Command recognized.':'Comando reconocido.';send(heard);};
+  recognition.onerror=event=>{voiceStatus.textContent='Micrófono: '+event.error+'. Compruebe los permisos del navegador.';coreCaption.textContent='NEURAL CORE · STANDBY';};
+  recognition.onend=()=>{mic.classList.remove('active');if(activeRequests===0)coreCaption.textContent='NEURAL CORE · STANDBY';};
+}else{mic.disabled=true;voiceStatus.textContent='Este navegador no ofrece reconocimiento de voz. Puede utilizar escritura y voz de salida.';document.getElementById('voiceCapability').textContent='MICROPHONE API UNAVAILABLE';document.getElementById('voiceOverview').textContent='Speech recognition unavailable';}
+mic.addEventListener('click',()=>{if(!recognition)return;recognition.lang=language.value;try{recognition.start();}catch(error){voiceStatus.textContent='El reconocimiento ya está activo. Espere un momento e inténtelo de nuevo.';}});
+speakBtn.addEventListener('click',()=>{voiceOn=!voiceOn;speakBtn.classList.toggle('active',voiceOn);speakBtn.textContent=voiceOn?'🔊 VOZ ACTIVADA':'🔇 VOZ DESACTIVADA';if(!voiceOn&&window.speechSynthesis)window.speechSynthesis.cancel();});
+language.addEventListener('change',()=>{voiceStatus.textContent=language.value==='en-US'?'English selected.':'Español seleccionado.';document.documentElement.lang=language.value==='en-US'?'en':'es';});
+function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-GB',{hour12:false});}
+updateClock();setInterval(updateClock,1000);
+</script>
+</body>
+</html>
